@@ -1,0 +1,81 @@
+{% extends "base.html" %} 
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-4">
+        <a href="/" class="btn btn-outline-secondary btn-sm me-3">⬅</a>
+        <h2 class="mb-0">Submit Maintenance Request</h2>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="shadow p-4 bg-white rounded mx-auto" style="max-width: 600px;">
+        {% csrf_token %}
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold text-muted small">Student Name</label>
+                <input type="text" class="form-control bg-light" value="{{ student_profile.full_name }}" readonly>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold text-muted small">Student ID (Account)</label>
+                <input type="text" class="form-control bg-light" value="{{ user.username }}" readonly>
+            </div>
+        </div>
+
+        <hr>
+        
+
+        <div class="row mb-3">
+            <div class="col-md-7">
+                <label class="form-label fw-bold">Issue Type:</label>
+                <select name="item_type" id="item_type" class="form-select border-primary" required onchange="toggleOther()">
+                    <option value="">-- Select Type --</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Plumbing">Plumbing</option>
+                    <option value="Others">Others</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-bold">Priority:</label>
+                <select name="priority" class="form-select">
+                    <option value="Normal">Normal</option>
+                    <option value="Urgent">Urgent</option>
+                    <option value="Emergency">Emergency</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="other_box" class="mb-3" style="display: none;">
+            <label class="form-label fw-bold">Specify Issue:</label>
+            <input type="text" name="other_type" class="form-control" placeholder="Please specify the problem">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Description:</label>
+            <textarea name="description" rows="3" class="form-control" required placeholder="Briefly describe the issue to help our staff prepare..."></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Upload Evidence (Photo):</label>
+            <input type="file" name="image" class="form-control" accept="image/*">
+            <div class="form-text text-info">💡 Uploading a photo helps resolve issues faster!</div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">Submit Request</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleOther() {
+    var select = document.getElementById("item_type");
+    var otherBox = document.getElementById("other_box");
+    otherBox.style.display = (select.value === "Others") ? "block" : "none";
+}
+</script>
+{% endblock %}

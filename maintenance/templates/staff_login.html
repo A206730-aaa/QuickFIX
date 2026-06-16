@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0">👨‍🔧 Staff Entrance</h4>
+                </div>
+                <div class="card-body p-4 bg-light">
+                    {% if error %}
+                        <div class="alert alert-danger small">{{ error }}</div>
+                    {% endif %}
+                    <form method="post" action="{% url 'staff_login' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Staff Username</label>
+                            <input type="text" name="username" class="form-control border-dark" required autofocus>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Password</label>
+                            <input type="password" name="password" class="form-control border-dark" required>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100 btn-lg">Login to Workspace</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

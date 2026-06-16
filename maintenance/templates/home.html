@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-dark">QuickFix System</h1>
+        <p class="lead text-muted">University Hostel Maintenance Portal</p>
+    </div>
+
+    <div class="row justify-content-center g-4">
+        
+        <div class="col-md-5">
+            <div class="card h-100 shadow-sm border-0 text-center p-4">
+                <div class="card-body">
+                    <h2 class="card-title mb-3">🎓 Students</h2>
+                    <p class="card-text text-muted mb-4">
+                        Submit new maintenance requests, track progress, and upload damage evidence.
+                    </p>
+                    <a href="{% url 'view_status' %}" class="btn btn-primary btn-lg w-100">
+                        Student Portal Login
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card h-100 shadow-sm border-0 text-center p-4 bg-light">
+                <div class="card-body">
+                    <h2 class="card-title mb-3">🛠️ Staff & Admin</h2>
+                    <p class="card-text text-muted mb-4">
+                        Manage active requests, update maintenance status, and view reports.
+                    </p>
+                    <a href="/admin/" class="btn btn-dark btn-lg w-100">
+                        Staff Dashboard (Admin)
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-5">
+            <div class="card h-100 shadow-sm border-0 text-center p-4 bg-light">
+                <div class="card-body">
+                    <h2 class="card-title mb-3">🛠️ Staff & Admin</h2>
+                    <p class="card-text text-muted mb-4">
+                        just to repairman login
+                    </p>
+                    <a href="{% url 'staff_login' %}" class="btn btn-dark btn-lg w-100">
+                    🛠️ Staff Portal (Repairman)
+                      </a>
+                </div>
+            </div>
+        </div>
+     
+
+    </div>
+</div>
+{% endblock %}

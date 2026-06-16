@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h4 class="mb-0">Student Registration</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if error %}
+                        <div class="alert alert-danger small">{{ error }}</div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'register' %}">
+                        {% csrf_token %}
+                        
+                        <h6 class="text-muted mb-3 border-bottom pb-2">Personal Details</h6>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Full Name</label>
+                            <input type="text" name="full_name" class="form-control" required placeholder="e.g., Li Yuxi">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Email Address</label>
+                            <input type="email" name="email" class="form-control" required placeholder="e.g., student@ukm.edu.my">
+                        </div>
+
+                        <h6 class="text-muted mb-3 border-bottom pb-2">Account Details</h6>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Student ID (Username)</label>
+                            <input type="text" name="student_id" class="form-control" required placeholder="e.g., A208398">
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Password</label>
+                                <input type="password" name="password" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Confirm Password</label>
+                                <input type="password" name="confirm_password" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <h6 class="text-muted mt-4 mb-3 border-bottom pb-2">Room Assignment</h6>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Hostel Block</label>
+                                <select id="block-select" class="form-select" required>
+                                    <option value="" disabled selected>-- Select Block --</option>
+                                    {% for block in blocks %}
+                                        <option value="{{ block }}">{{ block }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Room Number</label>
+                                <select name="room_id" id="room-select" class="form-select" required disabled>
+                                    <option value="" disabled selected>-- First select a block --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 btn-lg mb-3">Create Account</button>
+                        <div class="text-center">
+                            <span class="text-muted small">Already have an account?</span>
+                            <a href="{% url 'login' %}" class="text-decoration-none fw-bold small">Login here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('block-select').addEventListener('change', function() {
+        const block = this.value;
+        const roomSelect = document.getElementById('room-select');
+        roomSelect.innerHTML = '<option value="">Loading...</option>';
+        roomSelect.disabled = false;
+        fetch(`/get-rooms/?block=${block}`)
+            .then(response => response.json())
+            .then(data => {
+                roomSelect.innerHTML = '<option value="" disabled selected>-- Select Room --</option>';
+                data.forEach(room => {
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = room.room_number;
+                    roomSelect.appendChild(option);
+                });
+            });
+    });
+</script>
+{% endblock %}

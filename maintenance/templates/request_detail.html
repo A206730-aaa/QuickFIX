@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- 左侧：报修信息卡片 -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">Request Details #{{ req.id }}</div>
+                <div class="card-body">
+                    <p><strong>Status:</strong> <span class="badge bg-info">{{ req.status }}</span></p>
+                    <p><strong>Student:</strong> {{ req.student.full_name }} ({{ req.student.student_id }})</p>
+                    <p><strong>Room:</strong> {{ req.room.hostel_block }} - {{ req.room.room_number }}</p>
+                    <hr>
+                    <p><strong>Issue:</strong> {{ req.item_type }}</p>
+                    <p><strong>Description:</strong> {{ req.description }}</p>
+                    {% if req.image %}
+                        <img src="{{ req.image.url }}" class="img-fluid rounded border">
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if is_staff %}
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Update Status</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'update_status' req.id 'In Progress' %}" class="btn btn-warning">Set In Progress</a>
+                        <a href="{% url 'update_status' req.id 'Completed' %}" class="btn btn-success">Mark Completed</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if user.is_superuser %}
+            <div class="card shadow-sm mt-3">
+                <div class="card-body">
+                    <h5 class="card-title">Assign Staff</h5>
+                    <form method="post" action="{% url 'assign_staff' req.id %}">
+                        {% csrf_token %}
+                        <select name="staff_id" class="form-select mb-2">
+                            <option value="">-- Unassign --</option>
+                            {% for s in all_staff %}
+                            <option value="{{ s.id }}" {% if req.staff == s %}selected{% endif %}>
+                                {{ s.role }}: {{ s.user.get_full_name|default:s.user.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-dark">Update Assignment</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 右侧：聊天区域 -->
+        <div class="col-md-8">
+            <div class="card shadow-sm" style="height: 600px; display: flex; flex-direction: column;">
+                <div class="card-header bg-light fw-bold">Discussion Log</div>
+
+                <!-- 聊天记录 -->
+                <div class="card-body bg-light" style="flex: 1; overflow-y: auto;" id="chat-box">
+                    {% for comment in comments %}
+                    <div class="d-flex mb-3 {% if comment.author == user %}justify-content-end{% else %}justify-content-start{% endif %}">
+                        <div class="p-3 rounded-3 shadow-sm"
+                             style="max-width: 70%;
+                                    {% if comment.author == user %}
+                                        background-color: #007bff; color: white;
+                                    {% else %}
+                                        background-color: #ffffff; border: 1px solid #dee2e6;
+                                    {% endif %}">
+                            <div class="fw-bold small mb-1">
+                                {% if comment.author.student_profile %}
+                                    🎓 {{ comment.author.student_profile.full_name }}
+                                {% elif comment.author.staff_profile %}
+                                    👨‍🔧 Staff: {{ comment.author.staff_profile.role }}
+                                {% else %}
+                                    🛡️ Admin
+                                {% endif %}
+                            </div>
+                            <div class="message-content">{{ comment.message }}</div>
+                            <div class="text-end mt-1" style="font-size: 0.7rem; opacity: 0.8;">
+                                {{ comment.created_at|date:"H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- 发送消息框 -->
+                <div class="card-footer bg-white">
+                    <form method="post" class="d-flex">
+                        {% csrf_token %}
+                        <input type="text" name="message" class="form-control me-2" placeholder="Type your message here..." required>
+                        <button type="submit" class="btn btn-primary px-4">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
